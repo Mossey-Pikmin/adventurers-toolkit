@@ -1,0 +1,13 @@
+ADVENTURER'S TOOLKIT — PWA
+
+Bestanden:
+- index.html: de app
+- manifest.webmanifest: installatiegegevens
+- sw.js: offline cache
+- icon.svg: app-icoon
+
+BELANGRIJK:
+Een PWA kan niet rechtstreeks vanuit een lokaal bestand worden geïnstalleerd.
+Zet deze bestanden op een HTTPS-webserver (bijvoorbeeld GitHub Pages of een andere
+statische hostingdienst). Open daarna de HTTPS-link in Chrome op Android en kies
+Menu (⋮) > Installeren / App installeren of Toevoegen aan startscherm.

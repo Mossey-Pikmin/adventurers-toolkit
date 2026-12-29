@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#151923">
+<meta name="description" content="D&D dobbelstenen, karakterstats en modifiers.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon.svg">
+<title>Adventurer's Toolkit</title>
+<style>
+:root{color-scheme:dark;--bg:#10141d;--panel:#1b2230;--panel2:#242e3e;--ink:#f3f0e8;--muted:#aab4c3;--gold:#e4b75c;--line:#354155;--green:#a6d6a0}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 50% -10%,#29354a 0,#10141d 48%);color:var(--ink);font:16px system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh}
+header{padding:22px 18px 14px;text-align:center;border-bottom:1px solid var(--line);background:#111722cc;position:sticky;top:0;z-index:2;backdrop-filter:blur(12px)}
+h1{font-family:Georgia,serif;letter-spacing:.04em;font-size:25px;margin:0;color:var(--gold)}header p{margin:5px 0 0;color:var(--muted);font-size:12px;letter-spacing:.13em;text-transform:uppercase}
+nav{display:flex;gap:8px;padding:12px 14px;max-width:760px;margin:auto}nav button{flex:1}
+main{max-width:760px;margin:auto;padding:8px 14px 40px}.panel{background:linear-gradient(145deg,#202a3a,#171e2a);border:1px solid var(--line);border-radius:16px;padding:17px;margin:10px 0 16px;box-shadow:0 12px 30px #0003}
+h2{font:22px Georgia,serif;color:var(--gold);margin:0 0 14px}.sub{color:var(--muted);font-size:13px;margin:-7px 0 14px}
+button,input,select{font:inherit}button{border:1px solid #536078;background:var(--panel2);color:var(--ink);border-radius:10px;padding:11px 14px;cursor:pointer;font-weight:650}button:active{transform:scale(.98)}button.primary{background:var(--gold);color:#1b1a17;border-color:var(--gold)}button.active{background:#536b58;border-color:var(--green)}button.small{padding:8px 11px;font-size:13px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.row>*{flex:1}.row .fit{flex:0 0 auto}.field{display:grid;gap:6px;color:var(--muted);font-size:13px}.field input,.field select{width:100%;background:#101722;color:var(--ink);border:1px solid var(--line);border-radius:9px;padding:10px}
+.dicegrid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:12px 0}.dicegrid button{font-size:18px;padding:13px 5px}
+.result{font: bold 64px Georgia,serif;text-align:center;color:var(--gold);padding:16px 0 4px;min-height:100px}.result small{display:block;font:13px system-ui;color:var(--muted);margin-top:5px}
+.checks{display:flex;gap:16px;flex-wrap:wrap;color:var(--muted);font-size:14px}.checks label{display:flex;align-items:center;gap:6px}
+.log{max-height:180px;overflow:auto;padding-left:20px;color:var(--muted);font-size:14px}.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:9px}.stat{background:#111925;border:1px solid var(--line);border-radius:11px;padding:11px}.stat strong{display:block;color:var(--gold);font:20px Georgia,serif}.stat input{width:100%;margin-top:7px;background:#0d131d;border:1px solid var(--line);border-radius:7px;padding:8px;color:var(--ink)}
+.modgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}.mod{background:#111925;border-radius:9px;padding:9px;text-align:center;color:var(--muted);font-size:12px}.mod b{display:block;color:var(--green);font-size:19px;margin-top:3px}
+.hidden{display:none!important}.hint{font-size:13px;color:var(--muted);line-height:1.5}.footer{text-align:center;color:#768397;font-size:11px;padding:12px}
+@media(min-width:600px){.stats{grid-template-columns:repeat(3,1fr)}}
+</style>
+</head>
+<body>
+<header><h1>Adventurer's Toolkit</h1><p>Dice • Ability scores • Modifiers</p></header>
+<nav><button class="active" id="tabDice" onclick="showTab('dice')">Dobbelstenen</button><button id="tabStats" onclick="showTab('stats')">Karakterstats</button></nav>
+<main>
+<section id="dice">
+<div class="panel">
+<h2>Dice roller</h2><p class="sub">Kies een dobbelsteen en rol.</p>
+<div class="row"><label class="field">Aantal dobbelstenen<input id="count" type="number" min="1" max="100" value="1"></label><label class="field">Bonus / modifier<input id="bonus" type="number" value="0"></label></div>
+<div class="dicegrid">
+<button onclick="roll(4)">D4</button><button onclick="roll(6)">D6</button><button onclick="roll(8)">D8</button><button onclick="roll(10)">D10</button><button onclick="roll(12)">D12</button><button class="primary" onclick="roll(20)">D20</button><button onclick="roll(100)">D100</button><button onclick="roll(2)">D2</button>
+</div>
+<div class="checks"><label><input type="checkbox" id="adv" onchange="toggleMode('adv')"> Advantage</label><label><input type="checkbox" id="dis" onchange="toggleMode('dis')"> Disadvantage</label></div>
+<div class="result" id="result">—<small>Je worp verschijnt hier</small></div>
+<div class="hint" id="breakdown" style="text-align:center"></div>
+</div>
+<div class="panel"><div class="row"><h2 style="margin:0">Roll log</h2><button class="small fit" onclick="clearLog()">Wissen</button></div><ol class="log" id="log"><li>Nog geen worpen.</li></ol></div>
+</section>
+<section id="stats" class="hidden">
+<div class="panel">
+<h2>Ability score generator</h2><p class="sub">Genereer zes scores met de 4d6-methode: laat telkens de laagste dobbelsteen weg.</p>
+<div class="row"><button class="primary" onclick="randomStats()">Random stats</button><button onclick="calculateMods()">Bereken modifiers</button></div>
+<div class="stats" id="statsGrid"></div>
+<p class="hint">Je kunt de scores handmatig aanpassen. De modifiers worden berekend met (score − 10) ÷ 2, naar beneden afgerond.</p>
+<div class="modgrid" id="mods"></div>
+</div>
+</section>
+<div class="footer">Een compacte D&D-hulptool</div>
+</main>
+<script>
+let history=[];
+function showTab(which){document.getElementById('dice').classList.toggle('hidden',which!=='dice');document.getElementById('stats').classList.toggle('hidden',which!=='stats');document.getElementById('tabDice').classList.toggle('active',which==='dice');document.getElementById('tabStats').classList.toggle('active',which==='stats')}
+function toggleMode(which){let other=which==='adv'?'dis':'adv';if(document.getElementById(which).checked)document.getElementById(other).checked=false}
+function roll(sides){let n=Math.max(1,Math.min(100,parseInt(document.getElementById('count').value)||1));let bonus=parseInt(document.getElementById('bonus').value)||0;let adv=document.getElementById('adv').checked,dis=document.getElementById('dis').checked;let rolls=[];
+for(let i=0;i<n;i++){let a=1+Math.floor(Math.random()*sides);if((adv||dis)&&sides===20){let b=1+Math.floor(Math.random()*20);rolls.push({a,b,v:adv?Math.max(a,b):Math.min(a,b)})}else rolls.push({a,v:a})}
+let total=rolls.reduce((x,r)=>x+r.v,0)+bonus;let detail=rolls.map(r=>r.b?`${r.a}/${r.b} → ${r.v}`:r.v).join(', ');let label=`${n}d${sides}${bonus? (bonus>0?'+':'')+bonus:''}`;document.getElementById('result').innerHTML=total+`<small>${label}</small>`;document.getElementById('breakdown').textContent=detail+(bonus?` ${bonus>0?'+':''}${bonus}`:'');addLog(`${label}: [${detail}] = ${total}`)}
+function addLog(t){history.unshift(t);history=history.slice(0,40);document.getElementById('log').innerHTML=history.map(x=>`<li>${x.replaceAll('&','&amp;').replaceAll('<','&lt;')}</li>`).join('')}
+function clearLog(){history=[];document.getElementById('log').innerHTML='<li>Nog geen worpen.</li>'}
+const names=['Strength','Dexterity','Constitution','Intelligence','Wisdom','Charisma'];
+function buildStats(){document.getElementById('statsGrid').innerHTML=names.map((n,i)=>`<label class="stat"><strong>${n}</strong><input type="number" min="1" max="30" value="10" id="stat${i}" aria-label="${n}"></label>`).join('')}
+function randomStats(){names.forEach((n,i)=>{let rolls=Array.from({length:4},()=>1+Math.floor(Math.random()*6)).sort((a,b)=>a-b);document.getElementById('stat'+i).value=rolls.slice(1).reduce((a,b)=>a+b,0)});calculateMods()}
+function calculateMods(){document.getElementById('mods').innerHTML=names.map((n,i)=>{let score=parseInt(document.getElementById('stat'+i).value)||0;let mod=Math.floor((score-10)/2);return `<div class="mod">${n}<b>${mod>=0?'+':''}${mod}</b></div>`}).join('')}
+buildStats();calculateMods();
+</script>
+<script>
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+  window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));
+}
+</script>
+</body></html>
